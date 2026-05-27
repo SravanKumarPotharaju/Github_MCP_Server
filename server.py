@@ -1,7 +1,7 @@
 import os
 import asyncio
 from dotenv import load_dotenv
-from github import Github
+from github import Github, Auth
 from mcp.server import Server
 from mcp.server.stdio import stdio_server
 from mcp import types
@@ -10,7 +10,7 @@ load_dotenv()
 
 
 app = Server("github-mcp-server")
-gh = Github(os.environ["GITHUB_TOKEN"])
+gh = Github(auth=Auth.Token(os.environ["GITHUB_TOKEN"]))
 
 @app.list_tools()
 async def list_tools() -> list[types.Tool]:
