@@ -8,9 +8,12 @@ from mcp import types
 
 load_dotenv()
 
+_token = os.environ.get("GITHUB_TOKEN")
+if not _token:
+    raise EnvironmentError("GITHUB_TOKEN is not set. Add it to your .env file or environment.")
 
 app = Server("github-mcp-server")
-gh = Github(auth=Auth.Token(os.environ["GITHUB_TOKEN"]))
+gh = Github(auth=Auth.Token(_token))
 
 @app.list_tools()
 async def list_tools() -> list[types.Tool]:
