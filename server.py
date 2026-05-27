@@ -16,6 +16,20 @@ gh = Github(auth=Auth.Token(os.environ["GITHUB_TOKEN"]))
 async def list_tools() -> list[types.Tool]:
     return [
         types.Tool(
+            name="list_repositories",
+            description="List repositories for a GitHub user or organization.",
+            inputSchema={
+                "type": "object",
+                "properties": {
+                    "username": {
+                        "type": "string",
+                        "description": "GitHub username or org name"
+                    }
+                },
+                "required": ["username"]
+            }
+        ),
+        types.Tool(
             name="list_pull_requests",
             description="List open pull requests for a GitHub repo.",
             inputSchema={
@@ -87,7 +101,17 @@ async def list_tools() -> list[types.Tool]:
 
 @app.call_tool()
 async def call_tool(name: str, arguments: dict) -> list[types.TextContent]:
-    if name == "list_pull_requests":
+    if name == "list_repositories":
+        user = gh.get_user(arguments["username"])
+        repos = user.get_repos()
+        result = [
+            f"{r.full_name} — ⭐{r.stargazers_count} | {r.language or 'N/A'} | {r.description or 'No description'}"
+            for r in repos
+        ]
+        content = "\n".join(result) if result else "No repositories found."
+        return [types.TextContent(type="text", text=content)]
+
+    elif name == "list_pull_requests":
         repo = gh.get_repo(arguments["repo"])
         state = arguments.get("state", "open")
         prs = repo.get_pulls(state=state)
